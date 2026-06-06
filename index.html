@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Seed Analytics · Clear 3D Report | Microsoft Fluent</title>
+    <title>Seed Pallets Analytics</title>
     <!-- Chart.js for line/donut/radar -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <!-- html2canvas for export -->
+    <!-- html2canvas for export (optional but included) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <!-- Font Awesome -->
+    <!-- Font Awesome (minimal, for icons in graph cards if any, but we keep only graphs) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
@@ -20,150 +20,47 @@
         body {
             background: #F0F2F4;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            padding: 28px;
+            padding: 24px;
         }
 
-        .dashboard {
+        /* Pure graphs container - no extra chrome */
+        .graphs-container {
             max-width: 1400px;
             margin: 0 auto;
-            background: #FFFFFF;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-            overflow: hidden;
         }
 
-        /* Header */
-        .header {
-            padding: 24px 32px 20px 32px;
-            border-bottom: 1px solid #E1DFDD;
-            background: #FFFFFF;
-        }
-        .header-flex {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        .header h1 {
-            font-size: 24px;
-            font-weight: 600;
-            color: #1E1E1E;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .header h1 i {
-            color: #0078D4;
-            font-size: 26px;
-        }
-        .sub {
-            color: #605E5C;
-            font-size: 14px;
-            margin-top: 8px;
-        }
-        .export-btn {
-            background: #FFFFFF;
-            border: 1px solid #CCCCCC;
-            padding: 8px 20px;
-            border-radius: 6px;
-            color: #1E1E1E;
-            font-weight: 500;
-            font-size: 13px;
-            cursor: pointer;
-            transition: 0.1s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .export-btn:hover {
-            background: #F3F2F1;
-            border-color: #A19F9D;
-        }
-
-        /* KPI Cards - Clean summary */
-        .kpi-row {
-            display: flex;
-            gap: 16px;
-            margin-top: 24px;
-            flex-wrap: wrap;
-        }
-        .kpi-card {
-            background: #F9F9F9;
-            border-radius: 12px;
-            padding: 14px 20px;
-            flex: 1;
-            min-width: 160px;
-            border: 1px solid #E1DFDD;
-        }
-        .kpi-label {
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: #6B6A69;
-            letter-spacing: 0.3px;
-        }
-        .kpi-value {
-            font-size: 28px;
-            font-weight: 700;
-            color: #1E1E1E;
-            line-height: 1.2;
-            margin: 4px 0;
-        }
-        .kpi-trend {
-            font-size: 12px;
-            color: #0078D4;
-        }
-
-        .body-content {
-            padding: 28px 32px 32px 32px;
-        }
-
-        /* CSS Grid Bar Charts */
-        .css-grid-section {
-            margin-bottom: 32px;
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #1E1E1E;
-            margin-bottom: 20px;
-            border-left: 4px solid #0078D4;
-            padding-left: 14px;
-        }
+        /* CSS Grid Bar Charts Section */
         .charts-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 28px;
-            margin-bottom: 28px;
+            gap: 24px;
+            margin-bottom: 32px;
         }
-        .css-card {
+
+        .graph-card {
             background: #FFFFFF;
             border-radius: 16px;
             border: 1px solid #E1DFDD;
             overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
         }
-        .css-card-header {
-            padding: 16px 20px 8px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+
+        .graph-header {
+            padding: 14px 20px 8px 20px;
             border-bottom: 1px solid #F0EFEE;
         }
-        .css-card-header h3 {
-            font-size: 16px;
+        .graph-header h3 {
+            font-size: 15px;
             font-weight: 600;
             color: #1E1E1E;
         }
-        .badge-ms {
-            background: #F0EFEE;
-            padding: 4px 12px;
-            border-radius: 20px;
+        .graph-sub {
             font-size: 11px;
-            font-weight: 500;
             color: #605E5C;
+            margin-top: 4px;
         }
-        
-        /* 3D CSS Grid Bar Chart */
+
+        /* Custom CSS Grid 3D Bar Chart */
         .chart {
             width: 100%;
             aspect-ratio: 1.5;
@@ -175,14 +72,13 @@
         }
         .chart-bar {
             border-radius: 6px 6px 0 0;
-            background: linear-gradient(-135deg, #0078D4, #60A5FA 80%);
             transition: all 0.2s ease;
             cursor: pointer;
             min-height: 2px;
         }
         .chart-bar:hover {
-            background: linear-gradient(-135deg, #005A9E, #3B82F6 80%);
             transform: scaleX(1.02);
+            filter: brightness(1.05);
         }
         .bar-labels {
             display: flex;
@@ -207,207 +103,114 @@
             font-weight: 600;
             margin-top: 2px;
         }
-        .insight-pills {
-            padding: 8px 16px 14px 16px;
-            border-top: 1px solid #F0EFEE;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .pill {
-            background: #F3F2F1;
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-size: 11px;
-            font-weight: 500;
-            color: #4D4B49;
-        }
 
-        /* Traditional Charts */
-        .traditional-section {
-            margin: 28px 0 20px;
-        }
-        .fullwidth {
-            margin: 20px 0 28px;
-        }
-        .big-card {
+        /* Traditional chart cards */
+        .fullwidth-card {
             background: #FFFFFF;
             border-radius: 16px;
             border: 1px solid #E1DFDD;
             overflow: hidden;
-        }
-        .card-header {
-            padding: 16px 20px 0px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #F0EFEE;
-        }
-        .card-header h3 {
-            font-size: 16px;
-            font-weight: 600;
-            color: #1E1E1E;
-        }
-        .big-chart {
-            padding: 8px 20px 12px;
-            height: 350px;
+            margin-bottom: 24px;
         }
         .two-col {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 28px;
-            margin: 28px 0 28px;
-        }
-        .card {
-            background: #FFFFFF;
-            border-radius: 16px;
-            border: 1px solid #E1DFDD;
-            overflow: hidden;
+            gap: 24px;
+            margin-bottom: 0;
         }
         .chart-container {
-            padding: 12px 12px 4px 12px;
-            height: 300px;
+            padding: 16px;
+            height: 320px;
         }
         canvas {
-            max-height: 260px;
+            max-height: 280px;
             width: 100%;
         }
-        .footer-insight {
-            padding: 8px 16px 14px 16px;
-            border-top: 1px solid #F0EFEE;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        
-        /* Data Table */
-        .table-wrapper {
-            margin-top: 24px;
-            border-radius: 12px;
-            border: 1px solid #E1DFDD;
-            overflow-x: auto;
-            background: white;
-        }
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        .data-table th {
-            background: #F9F9F9;
-            padding: 12px;
-            font-weight: 600;
-            border-bottom: 1px solid #E1DFDD;
-            text-align: center;
-        }
-        .data-table td {
-            padding: 10px 8px;
-            text-align: center;
+        .card-header {
+            padding: 14px 20px 0px 20px;
             border-bottom: 1px solid #F0EFEE;
         }
-        .footer-note {
-            text-align: center;
-            font-size: 11px;
-            color: #8A8886;
-            padding-top: 24px;
-            margin-top: 20px;
-            border-top: 1px solid #F0EFEE;
+        .card-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1E1E1E;
         }
 
         @media (max-width: 900px) {
             body { padding: 16px; }
             .charts-grid, .two-col { grid-template-columns: 1fr; gap: 20px; }
-            .body-content { padding: 20px; }
         }
     </style>
 </head>
 <body>
-<div class="dashboard" id="dashboardCapture">
-    <div class="header">
-        <div class="header-flex">
-            <div>
-                <h1><i class="fas fa-chart-simple"></i> Seed Models Performance Report</h1>
-                <div class="sub">10 seed morphologies · Dissolution · Defence · Niche Fit · Spatiotemporal Strategy</div>
+<div class="graphs-container" id="graphsCapture">
+    <!-- 4 CSS Grid 3D Bar Charts -->
+    <div class="charts-grid">
+        <!-- Dissolution -->
+        <div class="graph-card">
+            <div class="graph-header">
+                <h3>Dissolution Speed</h3>
+                <div class="graph-sub">higher = faster release</div>
             </div>
-            <button class="export-btn" id="exportPNG"><i class="fas fa-camera"></i> Export Report</button>
+            <div id="dissolutionGrid" class="chart"></div>
+            <div class="bar-labels" id="dissolutionLabels"></div>
         </div>
-        <div class="kpi-row">
-            <div class="kpi-card"><div class="kpi-label">Top Performer</div><div class="kpi-value">Pebble Pod</div><div class="kpi-trend">Defence 9.6 · Niche 9.5</div></div>
-            <div class="kpi-card"><div class="kpi-label">Fastest Dissolution</div><div class="kpi-value">Hive Disc 10.0</div><div class="kpi-trend">Ultrafast release</div></div>
-            <div class="kpi-card"><div class="kpi-label">Highest Strategy</div><div class="kpi-value">Starfall 9.9</div><div class="kpi-trend">5‑fragment burst</div></div>
-            <div class="kpi-card"><div class="kpi-label">Average Defence</div><div class="kpi-value">7.5 / 10</div><div class="kpi-trend">Robust across models</div></div>
+        <!-- Defence -->
+        <div class="graph-card">
+            <div class="graph-header">
+                <h3>Predator Defence</h3>
+                <div class="graph-sub">mimicry + barriers</div>
+            </div>
+            <div id="defenceGrid" class="chart"></div>
+            <div class="bar-labels" id="defenceLabels"></div>
+        </div>
+        <!-- Niche -->
+        <div class="graph-card">
+            <div class="graph-header">
+                <h3>Niche Fit</h3>
+                <div class="graph-sub">habitat establishment</div>
+            </div>
+            <div id="nicheGrid" class="chart"></div>
+            <div class="bar-labels" id="nicheLabels"></div>
+        </div>
+        <!-- Strategy -->
+        <div class="graph-card">
+            <div class="graph-header">
+                <h3>Spatiotemporal Strategy</h3>
+                <div class="graph-sub">fragmentation + phenology</div>
+            </div>
+            <div id="strategyGrid" class="chart"></div>
+            <div class="bar-labels" id="strategyLabels"></div>
         </div>
     </div>
 
-    <div class="body-content">
-        <!-- SECTION: CSS Grid 3D Bar Charts -->
-        <div class="css-grid-section">
-            <div class="section-title">3D Bar Charts · CSS Grid</div>
-            <div class="charts-grid">
-                <!-- Dissolution -->
-                <div class="css-card">
-                    <div class="css-card-header"><h3>Dissolution Speed</h3><div class="badge-ms">higher = faster release</div></div>
-                    <div id="dissolutionGrid" class="chart"></div>
-                    <div class="bar-labels" id="dissolutionLabels"></div>
-                    <div class="insight-pills"><span class="pill">Hive Disc: 10.0</span><span class="pill">Bee Hex: 8.8</span><span class="pill">Acorn Globe: 2.7</span></div>
-                </div>
-                <!-- Defence -->
-                <div class="css-card">
-                    <div class="css-card-header"><h3>Predator Defence</h3><div class="badge-ms">mimicry + barriers</div></div>
-                    <div id="defenceGrid" class="chart"></div>
-                    <div class="bar-labels" id="defenceLabels"></div>
-                    <div class="insight-pills"><span class="pill">Pebble Pod: 9.6</span><span class="pill">Acorn Globe: 8.2</span><span class="pill">Pollen Puck: 7.3</span></div>
-                </div>
-                <!-- Niche -->
-                <div class="css-card">
-                    <div class="css-card-header"><h3>Niche Fit</h3><div class="badge-ms">habitat establishment</div></div>
-                    <div id="nicheGrid" class="chart"></div>
-                    <div class="bar-labels" id="nicheLabels"></div>
-                    <div class="insight-pills"><span class="pill">Pebble Pod: 9.5</span><span class="pill">Bee Hex: 9.2</span><span class="pill">Acorn Globe: 9.0</span></div>
-                </div>
-                <!-- Strategy -->
-                <div class="css-card">
-                    <div class="css-card-header"><h3>Spatiotemporal Strategy</h3><div class="badge-ms">fragmentation + phenology</div></div>
-                    <div id="strategyGrid" class="chart"></div>
-                    <div class="bar-labels" id="strategyLabels"></div>
-                    <div class="insight-pills"><span class="pill">Starfall: 9.9</span><span class="pill">Pollinator Pyramid: 9.0</span><span class="pill">Seed Scroll: 8.6</span></div>
-                </div>
-            </div>
+    <!-- Traditional charts: line, donut, radar -->
+    <div class="fullwidth-card">
+        <div class="card-header">
+            <h3>Cross-Metric Performance Trend</h3>
         </div>
+        <div class="chart-container" style="height: 340px;">
+            <canvas id="trendLineChart"></canvas>
+        </div>
+    </div>
 
-        <!-- SECTION: Traditional Charts -->
-        <div class="traditional-section">
-            <div class="section-title">Trend Analysis & Summary</div>
-            <div class="fullwidth">
-                <div class="big-card">
-                    <div class="card-header"><h3>Cross-Metric Performance Trend</h3><div class="badge-ms">line chart</div></div>
-                    <div class="big-chart"><canvas id="trendLineChart"></canvas></div>
-                    <div class="footer-insight"><span class="pill">Dissolution (blue)</span><span class="pill">Defence (orange)</span><span class="pill">Niche (green)</span><span class="pill">Strategy (purple)</span></div>
-                </div>
+    <div class="two-col">
+        <div class="graph-card">
+            <div class="card-header">
+                <h3>Category Averages</h3>
             </div>
-            <div class="two-col">
-                <div class="card">
-                    <div class="card-header"><h3>Category Averages</h3><div class="badge-ms">donut chart</div></div>
-                    <div class="chart-container"><canvas id="avgDonutChart"></canvas></div>
-                    <div class="footer-insight"><span class="pill">Defence & Niche highest averages</span></div>
-                </div>
-                <div class="card">
-                    <div class="card-header"><h3>Top 3 Performers · Radar</h3><div class="badge-ms">Bee Hex · Starfall · Pebble Pod</div></div>
-                    <div class="chart-container"><canvas id="radarChart"></canvas></div>
-                    <div class="footer-insight"><span class="pill">Comparison across 4 dimensions</span></div>
-                </div>
+            <div class="chart-container" style="height: 280px;">
+                <canvas id="avgDonutChart"></canvas>
             </div>
         </div>
-
-        <!-- Data Table -->
-        <div class="table-wrapper">
-            <table class="data-table">
-                <thead><tr><th>Seed Model</th><th>Dissolution</th><th>Defence</th><th>Niche</th><th>Strategy</th><th>Composite</th></tr></thead>
-                <tbody id="dataTableBody"></tbody>
-            </table>
-        </div>
-        <div class="footer-note">
-            Data source: Seed Models Comparison · CSS Grid 3D bars with gradient effect · Microsoft Fluent Design · Export ready
+        <div class="graph-card">
+            <div class="card-header">
+                <h3>Top 3 Performers · Radar</h3>
+                <div class="graph-sub">Bee Hex · Starfall · Pebble Pod</div>
+            </div>
+            <div class="chart-container" style="height: 280px;">
+                <canvas id="radarChart"></canvas>
+            </div>
         </div>
     </div>
 </div>
@@ -522,6 +325,7 @@
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: true,
                     plugins: {
                         legend: { position: 'bottom', labels: { font: { size: 10 } } },
                         tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw.toFixed(2)}/10` } }
@@ -548,6 +352,7 @@
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: true,
                     scales: {
                         r: {
                             beginAtZero: true,
@@ -562,35 +367,6 @@
                         tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}/10` } }
                     }
                 }
-            });
-        }
-        
-        // Populate data table
-        const tbody = document.getElementById('dataTableBody');
-        if (tbody) {
-            for (let i = 0; i < models.length; i++) {
-                const composite = ((dissolution[i] + defence[i] + niche[i] + strategy[i]) / 4).toFixed(1);
-                const row = tbody.insertRow();
-                row.insertCell(0).innerHTML = `<strong>${models[i]}</strong>`;
-                row.insertCell(1).innerHTML = dissolution[i].toFixed(1);
-                row.insertCell(2).innerHTML = defence[i].toFixed(1);
-                row.insertCell(3).innerHTML = niche[i].toFixed(1);
-                row.insertCell(4).innerHTML = strategy[i].toFixed(1);
-                row.insertCell(5).innerHTML = `<span style="background:#F3F2F1; padding:4px 10px; border-radius:20px; font-weight:700;">${composite}</span>`;
-            }
-        }
-        
-        // Export functionality
-        const exportBtn = document.getElementById('exportPNG');
-        if (exportBtn) {
-            exportBtn.addEventListener('click', () => {
-                const element = document.getElementById('dashboardCapture');
-                html2canvas(element, { scale: 2, backgroundColor: '#FFFFFF', logging: false }).then(canvas => {
-                    const link = document.createElement('a');
-                    link.download = 'Seed_Report_Clear.png';
-                    link.href = canvas.toDataURL('image/png');
-                    link.click();
-                }).catch(() => alert('Export ready'));
             });
         }
     })();
